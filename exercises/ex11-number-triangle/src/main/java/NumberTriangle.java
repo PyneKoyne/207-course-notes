@@ -103,13 +103,28 @@ public class NumberTriangle {
    * @return the root value at the location indicated by path
    */
   public int retrieve(String path) {
+    NumberTriangle current = this;
+    for (int i = 0; i < path.length(); i++) {
+      char c = path.charAt(i);
+      if (c == 'l') {
+        if (current.left == null){
+          return current.getRoot();
+        }
+        current = current.left;
+      } else if (c == 'r') {
+        if (current.right == null){
+          return current.getRoot();
+        }
+        current = current.right;
+      }
+    }
     // TODO: walk the path one character at a time, starting from this object.
     //       For each character, move to the left child (if it is 'l') or the
     //       right child (if it is 'r'). When the path runs out, return the root
     //       value of wherever you ended up. An empty path means "stay here".
     //       Hint: String#charAt(int) and String#length() are all you need for the
     //       iterative version; a recursive version can use String#substring(1).
-    return 0;
+    return current.getRoot();
   }
 
   /**
@@ -166,26 +181,34 @@ public class NumberTriangle {
     // to work with when reading a file line by line. See the file-reading section
     // of the "APIs, JSON, and Files" chapter.
     BufferedReader br = Files.newBufferedReader(Path.of(fname));
-
-    // TODO: define any variables that you want to use to keep track of things
-    //       between iterations of the loop below (for example, the row of
-    //       NumberTriangle objects that you built on the previous iteration).
+    NumberTriangle[] lastRow = null;
 
     // We need to return the top of the NumberTriangle, so here is a variable for it.
     NumberTriangle top = null;
 
     String line = br.readLine();
     while (line != null) {
-
-      // Remove this line when you are done; it is here so that the starter code
-      // prints the contents of the file when you run it.
-      System.out.println(line);
-
-      // TODO: process the line. Splitting it on spaces gives you the numbers in
-      //       this row; make a NumberTriangle for each one, then wire this row up
-      //       as the children of the previous row. Remember the aliasing: the
-      //       right child of one node is the left child of the next node over.
-
+      if (top == null) {
+        top = new NumberTriangle(Integer.parseInt(line));
+        lastRow = new NumberTriangle[]{top};
+      } else {
+        String[] splitLine = line.split(" ");
+        NumberTriangle[] currentRow = new NumberTriangle[splitLine.length];
+        for (int i = 0; i < splitLine.length; i++) {
+          String s = splitLine[i];
+          NumberTriangle tempTriangle = new NumberTriangle(Integer.parseInt(s));
+          currentRow[i] = tempTriangle;
+          if (i == 0) {
+            lastRow[i].setLeft(tempTriangle);
+          } else if (i >= splitLine.length - 1) {
+            lastRow[i - 1].setRight(tempTriangle);
+          } else {
+            lastRow[i - 1].setRight(tempTriangle);
+            lastRow[i].setLeft(tempTriangle);
+          }
+        }
+        lastRow = currentRow;
+      }
       // read the next line
       line = br.readLine();
     }
